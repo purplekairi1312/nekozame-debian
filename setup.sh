@@ -4,7 +4,7 @@
 #   on for everyone: niri with DankMaterialShell and nekozame's shortcuts, the nekozame
 #   theme (dms, gtk, qt, ghostty, btop, cava, yazi), the catshark wallpaper, the pointer,
 #   icons, Nerd Fonts, fastfetch with the bubble logo, the prompt, Zen with the privacy
-#   extensions and the nekozame look
+#   extensions and the nekozame look, DankMaterialShell's login screen (greetd)
 #   asked: the wallpaper's logo, fonts, Super as Cmd (xremap), nala fetch, music
 #   production, emulators
 # your own configs are kept. what this changes is backed up first, to
@@ -151,7 +151,7 @@ if [ -n "$(missing quickshell)" ] && [ "$codename" = trixie ]; then
 fi
 [ -z "$repos_new" ] || root nala update
 
-WANT=(niri dms xwayland-satellite xdg-desktop-portal-gnome xdg-desktop-portal-gtk
+WANT=(niri dms xwayland-satellite xdg-desktop-portal-gtk
     ghostty fastfetch cava btop gum ffmpeg jq curl git python3 unzip xz-utils fontconfig
     qt-style-kvantum qt6ct qt5ct thunar grim wl-clipboard flatpak fonts-noto-color-emoji)
 mapfile -t need < <(missing "${WANT[@]}")
@@ -159,6 +159,11 @@ if [ ${#need[@]} -gt 0 ]; then
     root nala install -y "${need[@]}"
 else
     ok "all there"
+fi
+# niri's screen sharing portal, without what it recommends: gnome-shell, which brings
+# GNOME's login screen (gdm3) with it
+if [ -n "$(missing xdg-desktop-portal-gnome)" ]; then
+    root nala install -y --no-install-recommends xdg-desktop-portal-gnome
 fi
 
 # dms starts with niri (and only with niri), as its guide says
@@ -390,6 +395,28 @@ else
     if [ -f "$N" ] && ! grep -q nekozame-dms-defaults "$N"; then
         printf '\n// nekozame-debian: theme + wallpaper in dms, once (nekozame-dms-defaults)\nspawn-at-startup "%s"\n' "$BIN/nekozame-dms-defaults" >> "$N"
     fi
+fi
+
+# ---------------------------------------------------------------- login screen
+step "The login screen: DankMaterialShell's greeter (greetd), in place of gdm or another"
+greeter=dux-greeter; candidate "$greeter" || greeter=dms-greeter  # its new name, or the old one
+dm=$(readlink -f /etc/systemd/system/display-manager.service 2>/dev/null || true)
+if [ -z "$(missing greetd "$greeter")" ] && [ "${dm##*/}" = greetd.service ]; then
+    ok "already the login screen"
+elif [ -n "$NOSUDO" ]; then
+    # dms-greeter asks for sudo itself and must run as you (it copies your theme), so
+    # it goes in the root steps' script without "sudo" in front
+    root nala install -y greetd "$greeter"
+    if [ -n "$dm" ] && [ "${dm##*/}" != greetd.service ]; then root systemctl disable "${dm##*/}"; fi
+    printf 'dms-greeter install -y && dms-greeter sync\n' >> "$SUDO_SCRIPT"
+    note "the greeter goes in with the root steps"
+else
+    [ -z "$(missing greetd "$greeter")" ] || root nala install -y greetd "$greeter"
+    # another display manager (often gdm3, from GNOME) would keep the display-manager slot
+    if [ -n "$dm" ] && [ "${dm##*/}" != greetd.service ]; then
+        root systemctl disable "${dm##*/}"
+    fi
+    dms-greeter install -y && dms-greeter sync && ok "DankMaterialShell's greeter, from the next start"
 fi
 
 # ---------------------------------------------------------------- zen
