@@ -7,7 +7,7 @@ nekozame os's desktop and apps, for Debian GNU/Linux 13 (trixie) and newer.
 - [niri](https://github.com/YaLTeR/niri) with [DankMaterialShell](https://github.com/AvengeMedia/DankMaterialShell), from DMS's own Debian repos, the way its guide says
 - nekozame os's shortcuts: Super for apps and windows, Alt+1-9 for workspaces. Super+Shift+/ shows every shortcut. Super+C/V/X work like Cmd on a Mac if you want (xremap)
 - The animated catshark wallpaper, sharp on any screen shape, with the nekozame logo small, big or not at all <3
-- The [nekozame theme](https://git.sr.ht/~purplekairi1312/nekozame-theme) in DMS, GTK and Qt apps, Ghostty (see-through), btop, cava, yazi and Thunar, with the trans flag pointer and pink Tela circle icons
+- The [nekozame theme](https://git.softnoise.space/nekozame-theme/) in DMS, GTK and Qt apps, Ghostty (see-through), btop, cava, yazi and Thunar, with the trans flag pointer and pink Tela circle icons
 - Nerd Fonts everywhere, so icons show in the terminal and the bar. OpenDyslexic for the interface if you want it
 - fastfetch with the bubble logo, and a prompt in the same colours
 - Zen, ready for privacy: Dark Reader, uBlock Origin, Privacy Badger, LibRedirect, ClearURLs, Consent-O-Matic, DuckDuckGo, HTTPS-only, no telemetry, no WebRTC leaks. Zen in nekozame too
@@ -20,7 +20,7 @@ The theme and art come from [nekozame-os](https://github.com/purplekairi1312/nek
 ## Install
 
 ```sh
-git clone https://git.sr.ht/~purplekairi1312/nekozame-debian ~/.local/share/nekozame-debian
+git clone https://git.softnoise.space/nekozame-debian.git ~/.local/share/nekozame-debian
 ~/.local/share/nekozame-debian/setup.sh
 ```
 
