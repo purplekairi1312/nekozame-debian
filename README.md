@@ -1,5 +1,7 @@
 # nekozame-debian
 
+<p align="center"><img src="docs/logo.png" alt="the nekozame os logo: a pixelated catshark swimming above the chrome letters nekozame os, underwater"></p>
+
 nekozame os's desktop and apps, for Debian GNU/Linux 13 (trixie) and newer.
 
 - [niri](https://github.com/YaLTeR/niri) with [DankMaterialShell](https://github.com/AvengeMedia/DankMaterialShell), from DMS's own Debian repos, the way its guide says
@@ -28,4 +30,4 @@ That downloads it with git and runs the setup. It asks about the optional bits a
 
 ## License
 
-GPL-3.0-or-later. The wallpaper and logo are nekozame art, CC BY-NC-SA 4.0, downloaded when you install.
+GPL-3.0-or-later. The wallpaper and logo (and `docs/logo.png`) are nekozame art, CC BY-NC-SA 4.0; the wallpaper and logo are downloaded when you install.
