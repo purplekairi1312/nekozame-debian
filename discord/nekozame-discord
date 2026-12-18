@@ -29,6 +29,7 @@ fi
 # your Discord folder from the flatpak (logins, settings), once, if this one has none yet
 FP="$HOME/.var/app/com.discordapp.Discord/config/discord"
 if [ ! -e "$CONF/discord" ] && [ -d "$FP" ]; then
+    mkdir -p "$CONF"
     cp -a "$FP" "$CONF/discord"
     rm -f "$CONF/discord"/Singleton*
     echo "your discord folder copied from the flatpak"
