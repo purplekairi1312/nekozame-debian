@@ -171,6 +171,14 @@ if [ -f /usr/lib/systemd/user/dms.service ] && ! systemctl --user is-enabled -q 
     && [ ! -e "$CONF/systemd/user/niri.service.wants/dms.service" ]; then
     systemctl --user add-wants niri.service dms.service && ok "dms starts with niri"
 fi
+# the moving wallpaper is 4:2:0, decoded by the graphics card; on AMD, Qt draws those frames
+# garbled unless this is set (nekozame-os ships the same drop-in for dms.service)
+if [ -f /usr/lib/systemd/user/dms.service ]; then
+    mkdir -p "$CONF/systemd/user/dms.service.d"
+    fetch "$OS/system_files/usr/lib/systemd/user/dms.service.d/nekozame-video.conf" \
+        "$CONF/systemd/user/dms.service.d/nekozame-video.conf" && systemctl --user daemon-reload \
+        && ok "dms draws the wallpaper right"
+fi
 
 # ---------------------------------------------------------------- the files
 step "The nekozame theme and art (from nekozame-theme and nekozame-os)"
