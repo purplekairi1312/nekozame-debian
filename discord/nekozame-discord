@@ -1,0 +1,82 @@
+#!/bin/bash
+# nekozame-discord: the official Discord (discord.com's tar.gz) in your home, with Vencord
+# and the nekozame theme in it, put back after Discord updates itself. A user timer runs it
+# at login and every 15 minutes (nekozame-discord.timer). It needs no root.
+# Why not the Flathub one: a flatpak can't see other programs, so Discord never shows the
+# game you're playing. This one can, games from Steam, Heroic or Lutris flatpaks too.
+# The first time, your Discord folder is copied over from the flatpak, so you stay logged in.
+set -euo pipefail
+DIR="${XDG_DATA_HOME:-$HOME/.local/share}/discord-app"
+CONF="${XDG_CONFIG_HOME:-$HOME/.config}"
+APPS="${XDG_DATA_HOME:-$HOME/.local/share}/applications"
+THEME="${XDG_DATA_HOME:-$HOME/.local/share}/nekozame/os/discord/nekozame.theme.css"
+URL="https://discord.com/api/download?platform=linux&format=tar.gz"
+tmp=$(mktemp -d)
+trap 'rm -rf "$tmp"' EXIT
+
+# Discord's download is a small launcher that fetches the real app and keeps it up to
+# date by itself (into ~/.config/discord/app-<version>): it only has to be put in place once
+if [ ! -x "$DIR/Discord/discord" ]; then
+    curl -fsSL -o "$tmp/discord.tar.gz" "$URL"
+    mkdir -p "$tmp/x" && tar -xzf "$tmp/discord.tar.gz" -C "$tmp/x"
+    [ -x "$tmp/x/Discord/discord" ] || { echo "the download has no Discord in it" >&2; exit 1; }
+    mkdir -p "$DIR"
+    rm -rf "$DIR/Discord"
+    mv "$tmp/x/Discord" "$DIR/Discord"
+    echo "discord's launcher in ${DIR/#$HOME/~}/Discord"
+fi
+
+# your Discord folder from the flatpak (logins, settings), once, if this one has none yet
+FP="$HOME/.var/app/com.discordapp.Discord/config/discord"
+if [ ! -e "$CONF/discord" ] && [ -d "$FP" ]; then
+    cp -a "$FP" "$CONF/discord"
+    rm -f "$CONF/discord"/Singleton*
+    echo "your discord folder copied from the flatpak"
+fi
+
+# Vencord, back in after every update: into the newest app the launcher fetched, once it's
+# done (a patched file in the middle of an update makes the update fail)
+APP=$(ls -d "$CONF/discord"/app-*/ 2>/dev/null | sort -V | tail -1)
+APP=${APP%/}
+RES=$(dirname "$(find "$APP" -maxdepth 3 \( -name app.asar -o -name _app.asar \) 2>/dev/null | head -1)" 2>/dev/null || true)
+next=$(sed -n 's/^next = "\(.*\)"/\1/p' "$CONF/discord/install-state/app.toml" 2>/dev/null)
+if [ -n "$APP" ] && [ -d "$RES" ] && [ ! -f "$RES/_app.asar" ] && { [ -z "$next" ] || [ "app-$next" = "$(basename "$APP")" ]; }; then
+    curl -fsSL -o "$tmp/vencord" https://github.com/Vendicated/VencordInstaller/releases/latest/download/VencordInstallerCli-linux
+    chmod +x "$tmp/vencord"
+    "$tmp/vencord" -install -location "$(dirname "$RES")" </dev/null >/dev/null
+    echo "vencord in (from Discord's next start)"
+fi
+# the nekozame theme, turned on next to any other themes you have on
+if [ -f "$THEME" ]; then
+    mkdir -p "$CONF/Vencord/themes" "$CONF/Vencord/settings"
+    cmp -s "$THEME" "$CONF/Vencord/themes/nekozame.theme.css" || cp "$THEME" "$CONF/Vencord/themes/nekozame.theme.css"
+    python3 - "$CONF/Vencord/settings/settings.json" <<'PY'
+import json, os, sys
+p = sys.argv[1]
+s = json.load(open(p)) if os.path.exists(p) else {}
+t = s.setdefault("enabledThemes", [])
+if "nekozame.theme.css" not in t:
+    t.append("nekozame.theme.css")
+    json.dump(s, open(p, "w"), indent=4)
+PY
+fi
+
+# in the app menu under the flatpak's name, so this one opens in its place
+mkdir -p "$APPS"
+cat > "$APPS/com.discordapp.Discord.desktop.new" <<DESKTOP
+[Desktop Entry]
+Name=Discord
+GenericName=Internet Messenger
+Comment=All-in-one voice and text chat
+Exec=$DIR/Discord/discord --url -- %u
+Icon=$DIR/Discord/discord.png
+Type=Application
+Categories=Network;InstantMessaging;
+MimeType=x-scheme-handler/discord;
+StartupWMClass=discord
+DESKTOP
+if cmp -s "$APPS/com.discordapp.Discord.desktop.new" "$APPS/com.discordapp.Discord.desktop"; then
+    rm "$APPS/com.discordapp.Discord.desktop.new"
+else
+    mv "$APPS/com.discordapp.Discord.desktop.new" "$APPS/com.discordapp.Discord.desktop"
+fi

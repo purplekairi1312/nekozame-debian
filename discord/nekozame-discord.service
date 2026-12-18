@@ -1,0 +1,8 @@
+[Unit]
+Description=nekozame: Vencord and the nekozame theme back into the official Discord and the nekozame theme
+After=network-online.target
+
+[Service]
+Type=oneshot
+ExecStart=%h/.local/bin/nekozame-discord
+Nice=19

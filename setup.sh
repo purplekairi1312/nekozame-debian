@@ -5,7 +5,7 @@
 #   theme (dms, gtk, qt, ghostty, btop, cava, yazi), the catshark wallpaper, the pointer,
 #   icons, Nerd Fonts, fastfetch with the bubble logo, the prompt, Zen with the privacy
 #   extensions and the nekozame look, DankMaterialShell's login screen (greetd)
-#   asked: the wallpaper's logo, fonts, Super as Cmd (xremap), nala fetch, music
+#   asked: the wallpaper's logo, fonts, Discord (with Vencord), Super as Cmd (xremap), nala fetch, music
 #   production, emulators
 # your own configs are kept. what this changes is backed up first, to
 # ~/.config-backup-nekozame-DATE. the theme and art come from nekozame-os and
@@ -436,6 +436,21 @@ if ! cmp -s "$O/zen/policies/policies.json" "$P/policies/policies.json" || [ "$(
     root ln -sfn "$P" "$E"
 fi
 nekozame-apps-theme zen
+
+# ---------------------------------------------------------------- discord
+step "Discord: the official one, with Vencord and the nekozame theme"
+# not the Flathub one: a flatpak can't see other programs, so it never shows the game
+# you're playing. this one lives in your home and updates itself; nekozame-discord puts
+# Vencord back after its updates, and copies your Discord folder over from the flatpak once
+if ask "Set up Discord? (it shows the games you play, also from Steam's flatpak)"; then
+    install -m 0755 "$HERE/discord/nekozame-discord" "$BIN/nekozame-discord"
+    mkdir -p "$CONF/systemd/user"
+    install -m 0644 "$HERE/discord/nekozame-discord.service" "$HERE/discord/nekozame-discord.timer" "$CONF/systemd/user/"
+    systemctl --user daemon-reload
+    systemctl --user enable --now nekozame-discord.timer >/dev/null 2>&1 || true
+    "$BIN/nekozame-discord"
+    ok "open Discord once: it fetches itself, and Vencord goes in within 15 minutes (or run nekozame-discord)"
+fi
 
 # ---------------------------------------------------------------- optional
 step "Shortcuts: Super works like Cmd on a Mac (Super+C/V/X/Z in every app)"
